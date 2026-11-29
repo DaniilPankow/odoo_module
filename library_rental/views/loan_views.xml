@@ -21,6 +21,7 @@
                 <field name="member_id"/>
                 <field name="loan_date"/>
                 <field name="due_date"/>
+                <field name="extension_count"/>
                 <field name="return_date"/>
                 <field name="fine_amount"/>
                 <field name="state"/>
@@ -88,6 +89,12 @@
                             context="{'active_model': 'library.loan', 'active_id': id}"
                             invisible="state != 'active'"
                             groups="library_rental.group_library_librarian"/>
+                    <button string="Продовжити видачу"
+                            type="action"
+                            name="%(action_library_extend_wizard)d"
+                            context="{'default_loan_id': id}"
+                            invisible="state != 'active'"
+                            groups="library_rental.group_library_librarian"/>
                 </header>
                 <sheet>
                     <group>
@@ -98,6 +105,8 @@
                         <field name="member_id"/>
                         <field name="loan_date"/>
                         <field name="due_date" readonly="1"/>
+                        <field name="extra_days" readonly="1"/>
+                        <field name="extension_count" readonly="1"/>
                         <field name="return_date"/>
                         <field name="state"/>
                         <field name="fine_amount" readonly="1"/>

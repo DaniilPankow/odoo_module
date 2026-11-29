@@ -1,0 +1,28 @@
+<odoo>
+    <record id="view_library_extend_wizard_form" model="ir.ui.view">
+        <field name="name">library.extend.wizard.form</field>
+        <field name="model">library.extend.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Продовження видачі">
+                <group>
+                    <field name="loan_id" readonly="1" force_save="1"/>
+                    <field name="days"/>
+                    <field name="new_due_date" readonly="1"/>
+                </group>
+                <footer>
+                    <button string="Продовжити" type="object"
+                            name="action_confirm" class="btn-primary"/>
+                    <button string="Скасувати" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_library_extend_wizard" model="ir.actions.act_window">
+        <field name="name">Продовження видачі</field>
+        <field name="res_model">library.extend.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_library_extend_wizard_form"/>
+        <field name="target">new</field>
+    </record>
+</odoo>

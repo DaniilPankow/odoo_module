@@ -14,6 +14,7 @@
         "views/mass_loan_wizard_views.xml",
         "views/return_wizard_views.xml",
         "views/member_views.xml",
+        "views/extend_wizard_views.xml",
         "views/loan_views.xml",
         "views/menu.xml",
         "report/report_library_members.xml",

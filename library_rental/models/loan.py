@@ -2,7 +2,7 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 
 _logger = logging.getLogger(__name__)
 
@@ -14,6 +14,8 @@ class LibraryLoan(models.Model):
 
     LOAN_PERIOD_DAYS = 14
     FINE_RATE_PER_DAY = 5.0
+    EXTENSION_DAYS = 14
+    MAX_EXTENSIONS = 2
 
     name = fields.Char(
         readonly=True,
@@ -23,6 +25,18 @@ class LibraryLoan(models.Model):
     copy_id = fields.Many2one("library.copy", required=True, ondelete="restrict")
     member_id = fields.Many2one("library.member", required=True, ondelete="restrict")
     loan_date = fields.Date(default=fields.Date.context_today)
+    extra_days = fields.Integer(
+        string="Додаткові дні",
+        default=0,
+        readonly=True,
+        copy=False,
+    )
+    extension_count = fields.Integer(
+        string="Кількість продовжень",
+        default=0,
+        readonly=True,
+        copy=False,
+    )
     due_date = fields.Date(
         string="Термін повернення",
         compute="_compute_due_date",
@@ -59,14 +73,44 @@ class LibraryLoan(models.Model):
                 vals["name"] = self.env["ir.sequence"].next_by_code("library.loan")
         return super().create(vals_list)
 
-    @api.depends("loan_date")
+    @api.depends("loan_date", "extra_days")
     def _compute_due_date(self):
         for record in self:
             record.due_date = (
-                record.loan_date + timedelta(days=self.LOAN_PERIOD_DAYS)
+                record.loan_date
+                + timedelta(days=self.LOAN_PERIOD_DAYS + record.extra_days)
                 if record.loan_date
                 else False
             )
+
+    def action_extend(self, days=None):
+        self.ensure_one()
+        if self.state != "active":
+            raise UserError("Продовжити можна лише активну видачу.")
+        if self.extension_count >= self.MAX_EXTENSIONS:
+            raise UserError("Досягнуто ліміт продовжень.")
+
+        days = self.EXTENSION_DAYS if days is None else days
+        if days <= 0:
+            raise UserError("Кількість днів продовження має бути більшою за нуль.")
+
+        old_due_date = self.due_date
+        if not old_due_date:
+            raise UserError("Неможливо продовжити видачу без терміну повернення.")
+        today = fields.Date.context_today(self)
+        base_date = max(old_due_date, today)
+        new_due_date = base_date + timedelta(days=days)
+        added_days = (new_due_date - old_due_date).days
+        self.write({
+            "extra_days": self.extra_days + added_days,
+            "extension_count": self.extension_count + 1,
+        })
+        _logger.info(
+            "Видачу %s продовжено: термін %s → %s",
+            self.id,
+            old_due_date,
+            new_due_date,
+        )
 
     @api.depends("return_date", "due_date")
     def _compute_fine_amount(self):

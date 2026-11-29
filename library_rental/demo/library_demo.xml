@@ -153,6 +153,8 @@
         <field name="copy_id" ref="copy_frankenstein_001"/>
         <field name="member_id" ref="member_ira"/>
         <field name="loan_date" eval="(DateTime.today() - relativedelta(days=30)).strftime('%Y-%m-%d')"/>
+        <field name="extra_days">14</field>
+        <field name="extension_count">1</field>
         <field name="state">active</field>
     </record>
     <record id="loan_returned_ira" model="library.loan">
