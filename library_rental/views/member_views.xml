@@ -18,6 +18,18 @@
         <field name="model">library.member</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button string="Повернути всі"
+                            type="action"
+                            name="%(action_library_return_wizard)d"
+                            context="{'active_model': 'library.member', 'active_id': id}"
+                            groups="library_rental.group_library_librarian"/>
+                    <button string="Масова видача"
+                            type="action"
+                            name="%(action_library_mass_loan_wizard)d"
+                            context="{'default_member_id': id}"
+                            groups="library_rental.group_library_librarian"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>
