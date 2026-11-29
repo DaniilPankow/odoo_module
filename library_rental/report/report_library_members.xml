@@ -1,0 +1,51 @@
+<odoo>
+    <template id="report_library_members">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="library_rental.report_library_members_document">
+                    <t t-set="member" t-value="o"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_library_members_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Користувачі бібліотеки</h2>
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Ім'я</th>
+                            <th>Номер читацького</th>
+                            <th>Email</th>
+                            <th>Телефон</th>
+                            <th>Активні видачі</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span t-field="member.name"/></td>
+                            <td><span t-field="member.membership_number"/></td>
+                            <td><span t-field="member.email"/></td>
+                            <td><span t-field="member.phone"/></td>
+                            <td>
+                                <span t-out="len(member.loan_ids.filtered_domain([('state', '=', 'active')]))"/>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <record id="action_report_library_members" model="ir.actions.report">
+        <field name="name">Користувачі бібліотеки</field>
+        <field name="model">library.member</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">library_rental.report_library_members</field>
+        <field name="binding_model_id" ref="model_library_member"/>
+        <field name="binding_type">report</field>
+        <field name="groups_id" eval="[(4, ref('library_rental.group_library_librarian'))]"/>
+    </record>
+</odoo>
