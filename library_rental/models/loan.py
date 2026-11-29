@@ -10,10 +10,16 @@ _logger = logging.getLogger(__name__)
 class LibraryLoan(models.Model):
     _name = "library.loan"
     _description = "Library Loan"
+    _rec_name = "name"
 
     LOAN_PERIOD_DAYS = 14
     FINE_RATE_PER_DAY = 5.0
 
+    name = fields.Char(
+        readonly=True,
+        copy=False,
+        default="Нова видача",
+    )
     copy_id = fields.Many2one("library.copy", required=True, ondelete="restrict")
     member_id = fields.Many2one("library.member", required=True, ondelete="restrict")
     loan_date = fields.Date(default=fields.Date.context_today)
@@ -46,15 +52,12 @@ class LibraryLoan(models.Model):
     )
     author = fields.Char(related="copy_id.book_id.author", readonly=True)
 
-    @api.depends("copy_id.book_id.name", "member_id.name")
-    def _compute_display_name(self):
-        for record in self:
-            if record.copy_id.book_id.name and record.member_id.name:
-                record.display_name = (
-                    f"{record.copy_id.book_id.name} — {record.member_id.name}"
-                )
-            else:
-                record.display_name = "Нова видача"
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("name", "Нова видача") == "Нова видача":
+                vals["name"] = self.env["ir.sequence"].next_by_code("library.loan")
+        return super().create(vals_list)
 
     @api.depends("loan_date")
     def _compute_due_date(self):

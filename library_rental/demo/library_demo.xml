@@ -45,51 +45,61 @@
     <record id="copy_hobbit_001" model="library.copy">
         <field name="book_id" ref="book_the_hobbit"/>
         <field name="inventory_number">LIB-0001</field>
+        <field name="publish_year">1986</field>
         <field name="condition">new</field>
     </record>
     <record id="copy_hobbit_002" model="library.copy">
         <field name="book_id" ref="book_the_hobbit"/>
         <field name="inventory_number">LIB-0002</field>
+        <field name="publish_year">1955</field>
         <field name="condition">good</field>
     </record>
     <record id="copy_lotr_001" model="library.copy">
         <field name="book_id" ref="book_lord_of_the_rings"/>
         <field name="inventory_number">LIB-0003</field>
+        <field name="publish_year">1986</field>
         <field name="condition">good</field>
     </record>
     <record id="copy_lotr_002" model="library.copy">
         <field name="book_id" ref="book_lord_of_the_rings"/>
         <field name="inventory_number">LIB-0004</field>
+        <field name="publish_year">1955</field>
         <field name="condition">damaged</field>
     </record>
     <record id="copy_pride_001" model="library.copy">
         <field name="book_id" ref="book_pride_and_prejudice"/>
         <field name="inventory_number">LIB-0005</field>
+        <field name="publish_year">1986</field>
         <field name="condition">new</field>
     </record>
     <record id="copy_pride_002" model="library.copy">
         <field name="book_id" ref="book_forest_song"/>
         <field name="inventory_number">LIB-0006</field>
+        <field name="publish_year">1955</field>
         <field name="condition">good</field>
     </record>
     <record id="copy_frankenstein_001" model="library.copy">
         <field name="book_id" ref="book_frankenstein"/>
         <field name="inventory_number">LIB-0007</field>
+        <field name="publish_year">1986</field>
         <field name="condition">damaged</field>
     </record>
     <record id="copy_frankenstein_002" model="library.copy">
         <field name="book_id" ref="book_old_man_and_sea"/>
         <field name="inventory_number">LIB-0008</field>
+        <field name="publish_year">1955</field>
         <field name="condition">good</field>
     </record>
     <record id="copy_kobzar_001" model="library.copy">
         <field name="book_id" ref="book_kobzar"/>
         <field name="inventory_number">LIB-0009</field>
+        <field name="publish_year">1986</field>
         <field name="condition">new</field>
     </record>
     <record id="copy_kobzar_002" model="library.copy">
         <field name="book_id" ref="book_kobzar"/>
         <field name="inventory_number">LIB-0010</field>
+        <field name="publish_year">1955</field>
         <field name="condition">damaged</field>
     </record>
 

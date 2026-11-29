@@ -4,6 +4,17 @@
         <field name="model">library.loan</field>
         <field name="arch" type="xml">
             <list decoration-danger="is_overdue">
+                <header>
+                    <button string="Повернути вибрані"
+                            type="action"
+                            name="%(action_library_return_wizard)d"
+                            groups="library_rental.group_library_librarian"/>
+                    <button string="Масова видача"
+                            type="action"
+                            name="%(action_library_mass_loan_wizard)d"
+                            groups="library_rental.group_library_librarian"/>
+                </header>
+                <field name="name"/>
                 <field name="copy_id"/>
                 <field name="book_id"/>
                 <field name="author"/>
@@ -15,6 +26,42 @@
                 <field name="state"/>
                 <field name="is_overdue" column_invisible="1"/>
             </list>
+        </field>
+    </record>
+
+    <record id="library_loan_view_kanban" model="ir.ui.view">
+        <field name="name">library.loan.kanban</field>
+        <field name="model">library.loan</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+                <field name="copy_id"/>
+                <field name="member_id"/>
+                <field name="due_date"/>
+                <field name="fine_amount"/>
+                <field name="is_overdue"/>
+                <templates>
+                    <t t-name="card">
+                        <main t-att-class="record.is_overdue.raw_value ? 'text-danger' : ''">
+                            <div>
+                                <strong>Примірник:</strong>
+                                <field name="copy_id"/>
+                            </div>
+                            <div>
+                                <strong>Читач:</strong>
+                                <field name="member_id"/>
+                            </div>
+                            <div>
+                                <strong>Термін повернення:</strong>
+                                <field name="due_date"/>
+                            </div>
+                            <div>
+                                <strong>Штраф:</strong>
+                                <field name="fine_amount"/>
+                            </div>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
         </field>
     </record>
 
@@ -38,12 +85,13 @@
                     <button string="Оформити повернення"
                             type="action"
                             name="%(action_library_return_wizard)d"
-                            context="{'default_loan_id': id}"
+                            context="{'active_model': 'library.loan', 'active_id': id}"
                             invisible="state != 'active'"
                             groups="library_rental.group_library_librarian"/>
                 </header>
                 <sheet>
                     <group>
+                        <field name="name"/>
                         <field name="copy_id"/>
                         <field name="book_id"/>
                         <field name="author"/>
@@ -62,6 +110,6 @@
     <record id="library_loan_action" model="ir.actions.act_window">
         <field name="name">Loans</field>
         <field name="res_model">library.loan</field>
-        <field name="view_mode">list,form</field>
+        <field name="view_mode">list,kanban,form</field>
     </record>
 </odoo>
