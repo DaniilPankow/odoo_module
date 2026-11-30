@@ -6,12 +6,15 @@
             <form string="Оформлення повернення">
                 <field name="line_ids">
                     <list editable="bottom" create="0">
-                        <field name="loan_id" readonly="1"/>
+                        <field name="loan_id" readonly="1" force_save="1"/>
                         <field name="condition_on_return"/>
                         <field name="notes"/>
-                        <field name="fine_preview" readonly="1"/>
+                        <field name="fine_preview" readonly="1" width="150px"/>
                     </list>
                 </field>
+                <group class="oe_subtotal_footer">
+                    <field name="total_fine_preview" readonly="1"/>
+                </group>
                 <footer>
                     <button string="Повернути вибрані" type="object"
                             name="action_confirm" class="btn-primary"/>

@@ -1,47 +1,46 @@
 <odoo>
     <template id="report_active_loans">
         <t t-call="web.html_container">
-            <t t-foreach="docs" t-as="o">
-                <t t-if="o.state == 'active'">
-                    <t t-call="library_rental.report_active_loans_document">
-                        <t t-set="loan" t-value="o"/>
-                    </t>
-                </t>
+            <t t-call="web.external_layout">
+                <div class="page">
+                    <h2>Видані книги</h2>
+                    <t t-set="sorted_docs"
+                       t-value="docs.sorted(key=lambda l: (0 if l.state == 'returned' else 1, -(l.loan_date.toordinal() if l.loan_date else 0), l.id))"/>
+                    <table class="table table-sm">
+                        <thead style="display: table-header-group;">
+                            <tr>
+                                <th>№</th>
+                                <th>Номер видачі</th>
+                                <th>Книга</th>
+                                <th>Примірник</th>
+                                <th>Читач</th>
+                                <th>Дата видачі</th>
+                                <th>Термін</th>
+                                <th>Дата повернення</th>
+                                <th>Стан</th>
+                                <th>Штраф</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="sorted_docs" t-as="loan"
+                                t-att-class="'text-danger' if loan.state == 'active' and loan.is_overdue else ''"
+                                style="page-break-inside: avoid;">
+                                <td><span t-out="loan_index + 1"/></td>
+                                <td><span t-field="loan.name"/></td>
+                                <td><span t-field="loan.copy_id.book_id.name"/></td>
+                                <td><span t-field="loan.copy_id"/></td>
+                                <td><span t-field="loan.member_id"/></td>
+                                <td><span t-field="loan.loan_date"/></td>
+                                <td><span t-field="loan.due_date"/></td>
+                                <td><span t-field="loan.return_date"/></td>
+                                <td><span t-field="loan.state"/></td>
+                                <td><span t-field="loan.fine_amount"/></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <p>Кількість записів: <span t-out="len(docs)"/></p>
+                </div>
             </t>
-        </t>
-    </template>
-
-    <template id="report_active_loans_document">
-        <t t-call="web.external_layout">
-            <div class="page">
-                <h2>Видані книги</h2>
-                <table class="table table-sm">
-                    <thead>
-                        <tr>
-                            <th>Видача</th>
-                            <th>Книга</th>
-                            <th>Примірник</th>
-                            <th>Читач</th>
-                            <th>Дата видачі</th>
-                            <th>Термін</th>
-                            <th>Прострочено</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td><span t-field="loan.name"/></td>
-                            <td><span t-field="loan.copy_id.book_id.name"/></td>
-                            <td><span t-field="loan.copy_id"/></td>
-                            <td><span t-field="loan.member_id"/></td>
-                            <td><span t-field="loan.loan_date"/></td>
-                            <td><span t-field="loan.due_date"/></td>
-                            <td>
-                                <span t-out="'Так' if loan.is_overdue else 'Ні'"/>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
         </t>
     </template>
 

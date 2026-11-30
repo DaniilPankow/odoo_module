@@ -2,6 +2,7 @@ import re
 
 from odoo import api, fields, models
 from odoo.exceptions import ValidationError
+from odoo.fields import Domain
 
 
 class LibraryCopy(models.Model):
@@ -11,8 +12,9 @@ class LibraryCopy(models.Model):
 
     book_id = fields.Many2one("library.book", required=True, ondelete="restrict")
     inventory_number = fields.Char(
-        required=True,
-        default=lambda self: self.env["ir.sequence"].next_by_code("library.copy"),
+        string="Інвентарний номер",
+        readonly=True,
+        copy=False,
     )
     publish_year = fields.Char(string="Рік публікації примірника", size=4)
     is_available = fields.Boolean(
@@ -47,7 +49,7 @@ class LibraryCopy(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if not vals.get("inventory_number"):
+            if not vals.get("inventory_number") or vals.get("inventory_number") == "Новий":
                 vals["inventory_number"] = self.env["ir.sequence"].next_by_code(
                     "library.copy"
                 )
@@ -56,9 +58,19 @@ class LibraryCopy(models.Model):
     @api.depends("inventory_number", "book_id.name")
     def _compute_display_name(self):
         for record in self:
-            if record.inventory_number and record.book_id.name:
-                record.display_name = f"{record.inventory_number}: {record.book_id.name}"
-            elif record.inventory_number:
-                record.display_name = record.inventory_number
-            else:
+            if not record.id or not record.inventory_number:
                 record.display_name = "Новий примірник"
+            elif record.book_id.name:
+                record.display_name = f"{record.inventory_number}: {record.book_id.name}"
+            else:
+                record.display_name = record.inventory_number
+
+    @api.model
+    def _search_display_name(self, operator, value):
+        if operator in Domain.NEGATIVE_OPERATORS:
+            return NotImplemented
+        return Domain.OR([
+            Domain("inventory_number", operator, value),
+            Domain("book_id.name", operator, value),
+            Domain("book_id.author", operator, value),
+        ])

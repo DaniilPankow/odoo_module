@@ -18,8 +18,15 @@
               parent="library_rental_menu_root" action="library_member_action"
               groups="library_rental.group_library_librarian" sequence="30"/>
     <menuitem id="library_rental_menu_loans" name="Loans"
-              parent="library_rental_menu_root" action="library_loan_action"
+              parent="library_rental_menu_root"
               groups="library_rental.group_library_librarian" sequence="40"/>
+    <menuitem id="library_rental_menu_all_loans" name="Усі видачі"
+              parent="library_rental_menu_loans" action="library_loan_action"
+              groups="library_rental.group_library_librarian" sequence="10"/>
+    <menuitem id="library_rental_menu_mass_loan" name="Масова видача"
+              parent="library_rental_menu_loans"
+              action="action_library_mass_loan_wizard"
+              groups="library_rental.group_library_librarian" sequence="20"/>
     <menuitem id="library_rental_menu_my_loans" name="Мої видачі"
               parent="library_rental_menu_root" action="library_my_loans_action"
               groups="library_rental.group_library_reader" sequence="50"/>

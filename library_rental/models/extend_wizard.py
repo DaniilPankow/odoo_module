@@ -45,4 +45,16 @@ class LibraryExtendWizard(models.TransientModel):
         if self.days <= 0:
             raise UserError("Кількість днів продовження має бути більшою за нуль.")
         self.loan_id.action_extend(self.days)
-        return {"type": "ir.actions.act_window_close"}
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "title": "Видачу продовжено",
+                "message": (
+                    f"Новий термін повернення: {self.loan_id.due_date}."
+                ),
+                "type": "success",
+                "sticky": False,
+                "next": {"type": "ir.actions.act_window_close"},
+            },
+        }

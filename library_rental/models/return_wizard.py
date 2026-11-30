@@ -11,6 +11,17 @@ class LibraryReturnWizard(models.TransientModel):
         "wizard_id",
         string="Видачі для повернення",
     )
+    total_fine_preview = fields.Float(
+        string="Попередня сума штрафів",
+        compute="_compute_total_fine_preview",
+    )
+
+    @api.depends("line_ids.fine_preview")
+    def _compute_total_fine_preview(self):
+        for wizard in self:
+            wizard.total_fine_preview = sum(
+                wizard.line_ids.mapped("fine_preview")
+            )
 
     @api.model
     def default_get(self, fields_list):
@@ -20,14 +31,27 @@ class LibraryReturnWizard(models.TransientModel):
         loans = self.env["library.loan"]
 
         if active_model == "library.loan" and active_ids:
-            loans = loans.browse(active_ids).exists()
+            loans = loans.browse(active_ids).exists().filtered(
+                lambda loan: loan.state == "active"
+            )
         elif active_model == "library.member":
             member = self.env["library.member"].browse(
                 self.env.context.get("active_id")
             ).exists()
             loans = member.loan_ids.filtered(lambda loan: loan.state == "active")
-        elif active_model == "library.loan" and self.env.context.get("active_id"):
-            loans = loans.browse(self.env.context["active_id"]).exists()
+        else:
+            loan_id = (
+                self.env.context.get("default_loan_id")
+                or (
+                    self.env.context.get("active_id")
+                    if active_model == "library.loan"
+                    else False
+                )
+            )
+            if loan_id:
+                loans = loans.browse(loan_id).exists().filtered(
+                    lambda loan: loan.state == "active"
+                )
 
         values["line_ids"] = [
             (
@@ -44,21 +68,17 @@ class LibraryReturnWizard(models.TransientModel):
 
     def action_confirm(self):
         self.ensure_one()
-        if not self.line_ids:
-            raise UserError("Додайте хоча б одну видачу для повернення.")
-
-        inactive_loans = self.line_ids.filtered(
-            lambda line: line.loan_id.state != "active"
+        active_lines = self.line_ids.filtered(
+            lambda line: line.loan_id and line.loan_id.state == "active"
+        )
+        if not active_lines:
+            raise UserError("Немає активних видач для повернення.")
+        skipped_loans = self.line_ids.filtered(
+            lambda line: line.loan_id and line.loan_id.state != "active"
         ).mapped("loan_id")
-        if inactive_loans:
-            names = ", ".join(inactive_loans.mapped("display_name"))
-            raise UserError(
-                f"Повернути можна лише активні видачі. Неактивні: {names}"
-            )
-
         today = fields.Date.context_today(self)
-        loans = self.line_ids.mapped("loan_id")
-        for line in self.line_ids:
+        loans = active_lines.mapped("loan_id")
+        for line in active_lines:
             line.loan_id.write({
                 "state": "returned",
                 "return_date": today,
@@ -75,9 +95,15 @@ class LibraryReturnWizard(models.TransientModel):
                 "message": (
                     f"Повернено видач: {len(loans)}. "
                     f"Загальна сума штрафів: {total_fine:.2f} грн."
+                    + (
+                        f" Пропущено вже повернені видачі: {len(skipped_loans)}."
+                        if skipped_loans
+                        else ""
+                    )
                 ),
                 "type": "success",
                 "sticky": False,
+                "next": {"type": "ir.actions.act_window_close"},
             },
         }
 
@@ -111,10 +137,10 @@ class LibraryReturnWizardLine(models.TransientModel):
     @api.depends("loan_id.due_date")
     def _compute_fine_preview(self):
         fine_rate = self.env["library.loan"].FINE_RATE_PER_DAY
+        today = fields.Date.context_today(self)
         for line in self:
-            today = fields.Date.context_today(line)
             line.fine_preview = (
-                max((today - line.loan_id.due_date).days, 0) * fine_rate
-                if line.loan_id.due_date
+                (today - line.loan_id.due_date).days * fine_rate
+                if line.loan_id.due_date and today > line.loan_id.due_date
                 else 0.0
             )

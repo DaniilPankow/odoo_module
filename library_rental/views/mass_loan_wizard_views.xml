@@ -7,9 +7,17 @@
                 <group>
                     <field name="member_id"/>
                     <field name="loan_date"/>
-                    <field name="copy_ids" domain="[('is_available', '=', True)]"
-                           widget="many2many_tags"/>
                 </group>
+                <field name="line_ids">
+                    <list editable="bottom">
+                        <field name="copy_id"
+                               domain="[('is_available', '=', True)]"/>
+                        <field name="book_id" readonly="1"/>
+                        <field name="author" readonly="1"/>
+                        <field name="publish_year" readonly="1"/>
+                        <field name="condition" readonly="1"/>
+                    </list>
+                </field>
                 <footer>
                     <button string="Створити видачі" type="object"
                             name="action_confirm" class="btn-primary"/>

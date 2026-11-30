@@ -87,13 +87,13 @@
                             type="action"
                             name="%(action_library_return_wizard)d"
                             context="{'active_model': 'library.loan', 'active_id': id}"
-                            invisible="state != 'active'"
+                            invisible="not id or state != 'active'"
                             groups="library_rental.group_library_librarian"/>
                     <button string="Продовжити видачу"
                             type="action"
                             name="%(action_library_extend_wizard)d"
                             context="{'default_loan_id': id}"
-                            invisible="state != 'active'"
+                            invisible="not id or state != 'active'"
                             groups="library_rental.group_library_librarian"/>
                 </header>
                 <sheet>

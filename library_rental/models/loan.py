@@ -20,11 +20,12 @@ class LibraryLoan(models.Model):
     name = fields.Char(
         readonly=True,
         copy=False,
-        default="Нова видача",
     )
     copy_id = fields.Many2one("library.copy", required=True, ondelete="restrict")
     member_id = fields.Many2one("library.member", required=True, ondelete="restrict")
-    loan_date = fields.Date(default=fields.Date.context_today)
+    loan_date = fields.Date(
+        default=lambda self: fields.Date.context_today(self),
+    )
     extra_days = fields.Integer(
         string="Додаткові дні",
         default=0,
@@ -69,9 +70,16 @@ class LibraryLoan(models.Model):
     @api.model_create_multi
     def create(self, vals_list):
         for vals in vals_list:
-            if vals.get("name", "Нова видача") == "Нова видача":
+            if not vals.get("name") or vals.get("name") == "Нова видача":
                 vals["name"] = self.env["ir.sequence"].next_by_code("library.loan")
         return super().create(vals_list)
+
+    @api.depends("name")
+    def _compute_display_name(self):
+        for record in self:
+            record.display_name = (
+                record.name if record.id and record.name else "Нова видача"
+            )
 
     @api.depends("loan_date", "extra_days")
     def _compute_due_date(self):
@@ -172,6 +180,23 @@ class LibraryLoan(models.Model):
             if rec.loan_date and rec.return_date and rec.return_date < rec.loan_date:
                 raise ValidationError(
                     "Дата повернення не може бути раніше дати видачі."
+                )
+
+    @api.constrains("state", "return_date")
+    def _check_state_return_date(self):
+        today = fields.Date.context_today(self)
+        for rec in self:
+            if rec.state == "active" and rec.return_date:
+                raise ValidationError(
+                    "Для активної видачі дата повернення має бути порожньою."
+                )
+            if rec.state == "returned" and not rec.return_date:
+                raise ValidationError(
+                    "Для поверненої видачі потрібно вказати дату повернення."
+                )
+            if rec.return_date and rec.return_date > today:
+                raise ValidationError(
+                    "Дата повернення не може бути пізніше сьогоднішньої дати."
                 )
 
     @api.model

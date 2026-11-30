@@ -20,7 +20,9 @@
                 <sheet>
                     <group>
                         <field name="book_id"/>
-                        <field name="inventory_number"/>
+                        <field name="inventory_number" readonly="1"
+                               placeholder="Номер буде призначено після збереження"
+                               invisible="not id"/>
                         <field name="publish_year"/>
                         <field name="condition"/>
                     </group>
